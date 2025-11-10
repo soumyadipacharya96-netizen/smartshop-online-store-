@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartShop Admin + Store</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui;}
+    body{background:#f3f4f6;color:#333;}
+    header{background:#007bff;color:white;text-align:center;padding:12px;font-size:20px;}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:white;box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+    main{padding:12px;}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+    .product{background:white;border-radius:10px;padding:10px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+    .product img{width:100%;border-radius:8px;}
+    .product button{background:#007bff;color:white;border:none;padding:6px 10px;margin-top:6px;border-radius:8px;cursor:pointer;}
+    .product button:hover{background:#0056b3;}
+    footer{background:#007bff;color:white;text-align:center;padding:8px;margin-top:20px;}
+    input,button,select{width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;border-radius:8px;}
+    #adminPanel{display:none;background:white;padding:12px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.15);}
+    #loginModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;}
+    .modal-content{background:white;padding:20px;border-radius:10px;width:90%;max-width:360px;text-align:center;}
+    .close{background:red;color:white;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;}
+  </style>
+</head>
+<body>
+
+<header>🛍 SmartShop Online Store</header>
+<nav>
+  <button onclick="openLogin()">🔐 Login</button>
+  <button onclick="toggleAdmin()">🧑‍💼 Admin Panel</button>
+  <select id="lang" onchange="changeLang()">
+    <option value="en">English</option>
+    <option value="bn">বাংলা</option>
+    <option value="hi">हिन्दी</option>
+  </select>
+</nav>
+
+<main>
+  <h2 id="welcome">Welcome! Choose your favorite products:</h2>
+  <div id="adminPanel">
+    <h3>🧑‍💼 Admin Panel</h3>
+    <input type="text" id="pName" placeholder="Product Name" />
+    <input type="number" id="pPrice" placeholder="Price ₹" />
+    <input type="number" id="pStock" placeholder="Stock" />
+    <input type="text" id="pImg" placeholder="Image URL" />
+    <button onclick="addProduct()">Add Product</button>
+    <button onclick="hideAdmin()">Close Admin Panel</button>
+  </div>
+  <div class="product-grid" id="productList"></div>
+</main>
+
+<footer>
+  <p id="footerTxt">© 2025 SmartShop | Secure Payment via UPI (demo)</p>
+</footer>
+
+<!-- Login Modal -->
+<div id="loginModal">
+  <div class="modal-content">
+    <h3 id="loginTitle">Login / Sign Up</h3>
+    <input type="text" id="email" placeholder="Email or Mobile" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button onclick="login()">Sign In</button>
+    <button onclick="alert('OTP sent (demo)!')">Login with OTP</button>
+    <p><a href="#" onclick="forgotPassword()">Forgot Password?</a></p>
+    <button class="close" onclick="closeLogin()">Close</button>
+  </div>
+</div>
+
+<script>
+let lang = "en";
+let isAdmin = false;
+let products = [
+  {name_en:"T-Shirt", name_bn:"টি-শার্ট", name_hi:"टी-शर्ट", price:499, stock:10, img:"https://via.placeholder.com/200"},
+  {name_en:"Shoes", name_bn:"জুতো", name_hi:"जूते", price:899, stock:5, img:"https://via.placeholder.com/200"},
+  {name_en:"Watch", name_bn:"ঘড়ি", name_hi:"घड़ी", price:699, stock:8, img:"https://via.placeholder.com/200"}
+];
+const langText={
+  en:{welcome:"Welcome! Choose your favorite products:", footer:"© 2025 SmartShop | Secure Payment via UPI (demo)"},
+  bn:{welcome:"স্বাগতম! আপনার পছন্দের পণ্য বেছে নিন:", footer:"© ২০২৫ স্মার্টশপ | ইউপিআই (ডেমো) মাধ্যমে নিরাপদ পেমেন্ট"},
+  hi:{welcome:"स्वागत है! अपने पसंदीदा उत्पाद चुनें:", footer:"© २०२५ स्मार्टशॉप | यूपीआई (डेमो) द्वारा सुरक्षित भुगतान"}
+};
+function displayProducts(){
+  const list=document.getElementById("productList");
+  list.innerHTML="";
+  products.forEach((p,i)=>{
+    list.innerHTML+=`
+      <div class="product">
+        <img src="${p.img}">
+        <h4>${p["name_"+lang]}</h4>
+        <p>₹${p.price} | Stock: ${p.stock}</p>
+        ${isAdmin?`<button onclick="deleteProduct(${i})">❌ Delete</button>`:`<button onclick="addToCart('${p.name_en}')">Add to Cart</button>`}
+      </div>`;
+  });
+}
+function changeLang(){
+  lang=document.getElementById("lang").value;
+  document.getElementById("welcome").innerText=langText[lang].welcome;
+  document.getElementById("footerTxt").innerText=langText[lang].footer;
+  displayProducts();
+}
+function openLogin(){document.getElementById("loginModal").style.display="flex";}
+function closeLogin(){document.getElementById("loginModal").style.display="none";}
+function login(){
+  const mail=document.getElementById("email").value;
+  const pass=document.getElementById("password").value;
+  if(mail==="admin@shop.com" && pass==="1234"){
+    alert("Admin login success!");
+    isAdmin=true;document.getElementById("adminPanel").style.display="block";
+  } else {alert("User login success (Demo)!");}
+  closeLogin();
+}
+function forgotPassword(){alert("Reset link sent (demo)!");}
+function addToCart(p){alert(p+" added to cart!");}
+function toggleAdmin(){
+  isAdmin=!isAdmin;
+  document.getElementById("adminPanel").style.display=isAdmin?"block":"none";
+  displayProducts();
+}
+function hideAdmin(){document.getElementById("adminPanel").style.display="none";}
+function addProduct(){
+  const n=document.getElementById("pName").value||"New Product";
+  const pr=document.getElementById("pPrice").value||100;
+  const s=document.getElementById("pStock").value||1;
+  const img=document.getElementById("pImg").value||"https://via.placeholder.com/200";
+  products.push({name_en:n,name_bn:n,name_hi:n,price:pr,stock:s,img:img});
+  displayProducts();
+  alert("Product added!");
+}
+function deleteProduct(i){products.splice(i,1);displayProducts();alert("Product deleted!");}
+displayProducts();
+</script>
+</body>
+</html>
